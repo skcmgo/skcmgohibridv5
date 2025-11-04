@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SKCMgo — SmartDash v4.2.0 (Jasper Elite Fusion)</title>
+<style>
+:root{
+--bg:#f6f7fb; --card:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e8eaf5;
+--accent:#6c7ff6; --accent-2:#8b9bff; --good:#10b981; --warn:#f59e0b; --bad:#ef4444;
+--chip:#eef2ff; --ring-1:#7c8bff; --ring-2:#b589ff; --ring-3:#9dd6f9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+a{color:inherit}
+button,select,input{font:inherit}
+.small{font-size:12px;color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;gap:.35rem;align-items:center;background:var(--chip);color:#334;border:1px solid var(--line);padding:.25rem .5rem;border-radius:999px;font-size:12px}
+
+/* ===== Header — Jasper Elite style ===== */
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);
+background:#2a2369;color:#fff;position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:#a78bfa;display:grid;place-items:center}
+.brand h1{font-size:16px;margin:0}
+.brand .sub{opacity:.85;font-size:12px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.head-chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.user{display:flex;align-items:center;gap:8px}
+.user .avatar{width:28px;height:28px;border-radius:50%;background:#ffd166;display:grid;place-items:center;color:#222;font-weight:700}
+
+/* ===== Global containers ===== */
+.container{max-width:1200px;margin:16px auto 80px;display:grid;grid-template-columns:1fr 340px;gap:16px;padding:0 12px}
+@media (max-width:1100px){.container{grid-template-columns:1fr}}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media (max-width:900px){.grid-3{grid-template-columns:1fr} .grid-2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 rgba(17,24,39,.02);padding:14px}
+.card h3{margin:0 0 10px 0;font-size:15px}
+.section{grid-column:1/-1}
+
+/* ===== Toolbar import/data (SKCMgo) ===== */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 12px}
+.toolbar .dropdown, .chip-inp{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+padding:8px 10px;border-radius:10px}
+.toolbar select, .toolbar input{border:0;background:transparent;outline:none}
+
+/* ===== Tabs (SKCMgo) ===== */
+.tabs{display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card);
+position:sticky;top:58px;z-index:35}
+.tab-btn{padding:8px 12px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:transparent}
+
+.view{display:none}
+.view.active{display:block}
+
+/* ===== Stat cards ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.stats{grid-template-columns:1fr}}
+.stat{display:flex;align-items:center;gap:12px}
+.stat .ic{width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center;border:1px solid var(--line)}
+.stat h4{margin:0;font-size:12px;color:var(--muted)}
+.stat .val{font-size:22px;font-weight:700}
+
+/* ===== Student Count (Elite feel) ===== */
+.count-wrap{display:grid;grid-template-columns:220px 1fr;gap:16px}
+@media (max-width:820px){.count-wrap{grid-template-columns:1fr}}
+.donut{width:220px;height:220px;display:grid;place-items:center}
+.bars{display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 48px;gap:10px;align-items:center}
+.bar{height:10px;background:#eef1ff;border-radius:999px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.bar > span{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%}
+
+/* ===== Charts canvas ===== */
+.chart{width:100%;height:260px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.hbar{width:100%;height:260px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.rad{width:120px;height:120px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ===== Tables (zebra + sticky head + scroll-frame) ===== */
+.tbl-frame{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--card);z-index:1;font-size:12px;color:var(--muted);text-transform:uppercase}
+tbody tr:nth-child(odd){background:rgba(124,139,255,.045)}
+tbody tr:hover{background:rgba(124,139,255,.09)}
+
+/* ===== People / Student cards (Elite) ===== */
+.people{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.people{grid-template-columns:1fr}}
+.person{display:flex;gap:10px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--line)}
+.av-a{background:#ffe3e3;color:#b91c1c}
+.av-b{background:#e3fff3;color:#065f46}
+.av-c{background:#e3f2ff;color:#1e3a8a}
+.person small{color:var(--muted)}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:900px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.cards{grid-template-columns:1fr}}
+.student{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center}
+.student .avatar{width:56px;height:56px;border-radius:50%}
+.meta{display:grid}
+.meta b{font-size:14px}
+.meta .row{font-size:12px;color:var(--muted);display:flex;gap:10px}
+
+/* ===== Login ===== */
+#loginScreen .login-card{max-width:460px;margin:26px auto;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+/* Print */
+@media print{ header,.tabs,.toolbar,.no-print{display:none!important} }
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<div class="logo">🍎</div>
+<div>
+<h1 style="margin:0">SKCMgo — SmartDash v4.2.0</h1>
+<div class="sub">Jasper Elite layout + Fungsi asal SKCMgo</div>
+</div>
+</div>
+<div class="header-right">
+<span class="tag head-chip">Tarikh/Masa <span class="mono" id="dateTimeBox">—</span></span>
+<span class="tag head-chip" id="userTag">Belum log masuk</span>
+<div class="user"><div class="avatar" id="userAv">--</div></div>
+</div>
+</header>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+<div class="login-card">
+<h2 style="margin:0 0 8px 0">Log Masuk SKCMgo</h2>
+<div class="small" style="margin-bottom:10px">Sistem offline — guna akaun contoh atau akaun yang ditambah kemudian.</div>
+<input id="loginUser" class="chip-inp" placeholder="Nama pengguna (contoh: admin)" autocomplete="username" style="width:100%;margin-bottom:8px">
+<input id="loginPass" class="chip-inp" type="password" placeholder="Kata laluan" autocomplete="current-password" style="width:100%">
+<div style="display:flex;gap:8px;margin-top:8px">
+<button class="tab-btn" id="btnLogin">Log Masuk</button>
+<button class="tab-btn" id="btnLoginGuest">Masuk Tetamu</button>
+</div>
+<p class="small" style="margin-top:8px">
+Akaun contoh: <b>admin/admin123</b>, <b>guru/guru123</b>, <b>staf/staf123</b>, <b>penjaga/penjaga123</b>.
+</p>
+<p id="loginError" style="display:none;color:#b00020"></p>
+</div>
+</div>
+
+<!-- APP -->
+<div id="mainApp" style="display:none">
+
+<!-- DATA TOOLBAR (Import CSV + Filter) -->
+<div class="toolbar">
+<label class="chip-inp">Import CSV <input type="file" id="fileInput" accept=".csv" multiple></label>
+<input type="text" id="urlInput" class="chip-inp" placeholder="Import dari URL CSV (Google Sheets publish / GitHub raw)" size="42">
+<button class="tab-btn" id="btnURL">Muat URL</button>
+<button class="tab-btn" id="btnSave">Simpan Cache</button>
+<button class="tab-btn" id="btnClear">Buang Cache</button>
+<div style="margin-left:auto;display:flex;gap:8px">
+<div class="dropdown"><span class="small">Tahun</span><select id="tahunSel"></select></div>
+<div class="dropdown"><span class="small">Kelas</span><select id="kelasSel"></select></div>
+</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="tabs">
+<button class="tab-btn active" data-tab="dash">Dashboard</button>
+<button class="tab-btn" data-tab="admin">Pentadbiran</button>
+<button class="tab-btn" data-tab="akad">Akademik</button>
+<button class="tab-btn" data-tab="hem">HEM</button>
+<button class="tab-btn" data-tab="koko">Kokurikulum</button>
+<button class="tab-btn" data-tab="arkib">Arkib</button>
+<button class="tab-btn" data-tab="penjaga">Penjaga</button>
+<button class="tab-btn" data-tab="murid">Murid</button>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<section class="view active" id="view-dash">
+<div class="container">
+<!-- KPI -->
+<div class="stats section">
+<div class="card stat">
+<div class="ic">👥</div><div><h4>Jumlah Murid</h4><div class="val mono" id="kpiTotal">0</div></div>
+</div>
+<div class="card stat">
+<div class="ic">👦</div><div><h4>Lelaki</h4><div class="val mono" id="kpiL">0</div></div>
+</div>
+<div class="card stat">
+<div class="ic">👧</div><div><h4>Perempuan</h4><div class="val mono" id="kpiP">0</div></div>
+</div>
+<div class="card stat">
+<div class="ic">🎯</div><div><h4>% Purata Kehadiran</h4><div class="val mono" id="kpiHadir">0%</div></div>
+</div>
+</div>
+
+<!-- Student Count -->
+<div class="card section">
+<h3>Student Count</h3>
+<div class="count-wrap">
+<div class="donut"><svg id="kelasDonut" viewBox="0 0 120 120" width="220" height="220" aria-label="Class distribution donut"></svg></div>
+<div>
+<div class="small" style="display:flex;justify-content:flex-end;gap:12px;margin-bottom:8px">
+<span>Kelas ⬍</span><span>Gender ♂︎/♀︎</span>
+</div>
+<div class="bars" id="kelasBars"></div>
+</div>
+</div>
+</div>
+
+<!-- Jadual ringkasan kelas -->
+<div class="card section">
+<h3>Ringkasan Mengikut Kelas</h3>
+<div class="tbl-frame">
+<table id="tblKelas">
+<thead><tr><th>#</th><th>Kelas</th><th>L</th><th>P</th><th>Jumlah</th><th>Guru Kelas</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<!-- Graf tambahan -->
+<div class="grid-2 section">
+<div class="card"><h3>Graf Kehadiran Bulanan</h3><canvas id="hadirBulananChart" class="chart"></canvas></div>
+<div class="card"><h3>Graf Log Aktiviti Bulanan</h3><canvas id="aktivitiBulananChart" class="chart"></canvas></div>
+</div>
+
+<!-- Highlights (gabung konsep Elite) -->
+<div class="card section">
+<h3>Highlights — Best & Most Improved</h3>
+<div id="bestCards" class="people"></div>
+<div class="small" style="margin-top:8px">Dikira daripada Markah (purata subjek), Kehadiran, dan bonus SSDM/Kokurikulum.</div>
+</div>
+</div>
+</section>
+
+<!-- ===== PENTADBIRAN ===== -->
+<section class="view" id="view-admin">
+<div class="container">
+<div class="grid-2 section">
+<div class="card">
+<h3>Data Staf (Guru & AKP)</h3>
+<div class="tbl-frame"><table id="tblStaf"><thead><tr><th>Nama</th><th>Jawatan</th><th>Opsyen/Subjek</th><th>Telefon</th><th>Emel</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card">
+<h3>Keberadaan Harian</h3>
+<div class="small">Isi daripada CSV: tarikh, nama_guru, status, masa_mula, masa_tamat, catatan</div>
+<div class="tbl-frame"><table id="tblHadirGuru"><thead><tr><th>Tarikh</th><th>Nama</th><th>Status</th><th>Masa</th><th>Catatan</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+
+<div class="card section">
+<h3>Jadual Waktu</h3>
+<div class="toolbar" style="margin:0 0 10px 0">
+<input id="jadCariGuru" class="chip-inp" type="search" placeholder="Cari guru…">
+<input id="jadCariKelas" class="chip-inp" type="search" placeholder="Cari kelas…">
+<input id="jadCariMasa" class="chip-inp" type="search" placeholder="Cari masa…">
+<input id="jadCariSubjek"class="chip-inp" type="search" placeholder="Cari subjek…">
+<input id="jadCariHari" class="chip-inp" type="search" placeholder="Cari hari…">
+<select id="jadHari" class="dropdown"><option value="">— Semua Hari —</option><option>Ahad</option><option>Isnin</option><option>Selasa</option><option>Rabu</option><option>Khamis</option></select>
+<button class="tab-btn" id="jadClear" type="button">Reset</button>
+</div>
+<div class="tbl-frame"><table id="tblJadual"><thead><tr><th>Guru</th><th>Kelas</th><th>Masa</th><th>Subjek</th><th>Hari</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="grid-2 section">
+<div class="card">
+<h3>Log Aktiviti / Program</h3>
+<div class="tbl-frame"><table id="tblLog"><thead><tr><th>Tarikh</th><th>Program</th><th>Unit</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card">
+<h3>Pekerja Kebersihan / Pengawal</h3>
+<div class="tbl-frame"><table id="tblPekerja"><thead><tr><th>Nama</th><th>Peranan</th><th>Syif</th><th>Catatan</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+
+<div class="card section">
+<h3>Penghubung (PPD / PDRM)</h3>
+<div class="tbl-frame"><table id="tblHubung"><thead><tr><th>Agensi</th><th>Nama</th><th>Telefon</th><th>Catatan</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</section>
+
+<!-- ===== AKADEMIK ===== -->
+<section class="view" id="view-akad">
+<div class="container">
+<div class="card section">
+<div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+<h3>Taburan Gred / Markah</h3>
+<div class="toolbar" style="margin:0">
+<select id="subSel" class="dropdown"><option value="">— Semua Subjek —</option></select>
+<input id="akdCari" class="chip-inp" type="search" placeholder="Cari nama murid…">
+<button id="akdBtnCari" class="tab-btn" type="button">Cari</button>
+<button id="akdBtnTop" class="tab-btn" type="button">Top 10</button>
+<button id="akdCetak" class="tab-btn" type="button">Cetak Slip</button>
+</div>
+</div>
+<div class="grid-2">
+<div class="tbl-frame"><table id="tblAkad"><thead><tr><th>Nama</th><th>Kelas</th><th>Subjek</th><th>Markah</th><th>Gred</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h3>Peratus Lulus per Subjek</h3><canvas id="akadChart" class="chart"></canvas></div>
+</div>
+</div>
+<div class="card section">
+<h3>Slip Individu</h3>
+<div id="akdSlip"></div>
+</div>
+</div>
+</section>
+
+<!-- ===== HEM ===== -->
+<section class="view" id="view-hem">
+<div class="container">
+<div class="stats section">
+<div class="card stat"><div class="ic">🍱</div><div><h4>Penerima RMT</h4><div class="val mono" id="kpiRMT">0</div></div></div>
+<div class="card stat"><div class="ic">💰</div><div><h4>Bantuan/Biasiswa</h4><div class="val mono" id="kpiBantuan">0</div></div></div>
+<div class="card stat"><div class="ic">👪</div><div><h4>Bil. Keluarga</h4><div class="val mono" id="kpiKeluarga">0</div></div></div>
+<div class="card stat"><div class="ic">🌟</div><div><h4>Rekod Sahsiah (SSDM+)</h4><div class="val mono" id="kpiSSDM">0</div></div></div>
+</div>
+
+<div class="grid-2 section">
+<div class="card"><h3>Senarai RMT / Bantuan</h3><div class="tbl-frame"><table id="tblRMT"><thead><tr><th>Nama</th><th>Kelas</th><th>Jenis</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>Analitik Kehadiran (Ringkas)</h3><div class="tbl-frame"><table id="tblHadir"><thead><tr><th>Nama</th><th>Kelas</th><th>% Hadir</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+
+<div class="card section">
+<h3>Rekod Sahsiah (SSDM+)</h3>
+<div class="tbl-frame"><table id="tblSSDM"><thead><tr><th>Nama</th><th>Kelas</th><th>Klasifikasi</th><th>Catatan</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</section>
+
+<!-- ===== KOKO ===== -->
+<section class="view" id="view-koko">
+<div class="container">
+<div class="grid-2 section">
+<div class="card"><h3>Populariti Keahlian</h3><canvas id="kokoChart" class="chart"></canvas></div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>Senarai Keahlian</h3>
+<input id="kokoSearch" class="chip-inp" placeholder="Cari nama/kelas/unit…" oninput="renderKoko()">
+</div>
+<div class="tbl-frame"><table id="tblKoko"><thead><tr><th>Nama</th><th>Kelas</th><th>Beruniform</th><th>Sukan</th><th>Kelab</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===== ARKIB ===== -->
+<section class="view" id="view-arkib">
+<div class="container">
+<div class="grid-3 section">
+<div class="card"><h3>Arkib Data Murid (≤5 tahun)</h3><div class="tbl-frame"><table id="tblArkibMurid"><thead><tr><th>Tahun</th><th>Bil. Murid</th><th>Catatan</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>Arkib Aktiviti Sekolah</h3><div class="tbl-frame"><table id="tblArkibAkt"><thead><tr><th>Tarikh</th><th>Program</th><th>Unit</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h3>Arkib Bantuan / Analisis</h3><div class="tbl-frame"><table id="tblArkibBantuan"><thead><tr><th>Tahun</th><th>Jenis</th><th>Bil. Penerima</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div class="card section">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>Kalendar Arkib & Kehadiran Harian</h3>
+<div style="display:flex;gap:8px">
+<select id="arkibYear" class="dropdown" style="min-width:90px"></select>
+<select id="arkibMonth" class="dropdown" style="min-width:120px"></select>
+<button class="tab-btn" id="arkibGo" type="button">Papar</button>
+</div>
+</div>
+<div id="arkibCal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px"></div>
+<div class="tbl-frame" style="margin-top:10px">
+<table id="arkibDayTbl"><thead><tr><th>Tarikh</th><th>Butiran</th><th>Unit/Kategori</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===== PENJAGA ===== -->
+<section class="view" id="view-penjaga">
+<div class="container">
+<div class="card section">
+<div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+<h3>Semakan Penjaga</h3>
+<div style="display:flex;gap:8px">
+<input id="penjagaCari" type="search" class="chip-inp" placeholder="Cari nama murid…">
+<button id="penjagaCetak" class="tab-btn" type="button">Cetak</button>
+</div>
+</div>
+<div id="penjagaPrint">
+<h4>Ringkasan Murid</h4>
+<div class="tbl-frame"><table class="kv"><tbody id="penjaga-basic"></tbody></table></div>
+<h4>Prestasi Akademik</h4>
+<div class="tbl-frame"><table class="kv"><tbody id="penjaga-akad"></tbody></table></div>
+<h4>Kokurikulum</h4>
+<div class="tbl-frame"><table class="kv"><tbody id="penjaga-koko"></tbody></table></div>
+<h4>SSDM</h4>
+<div class="tbl-frame"><table class="kv"><tbody id="penjaga-ssdm"></tbody></table></div>
+<h4>Yuran / Pembelian</h4>
+<div class="tbl-frame"><table class="kv"><tbody id="penjaga-yuran"></tbody></table></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===== MURID (paparan “Student Details” ala Elite) ===== -->
+<section class="view" id="view-murid">
+<div class="container">
+<div class="card section">
+<div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+<h3>Student Details</h3>
+<span class="tag">Fit semua peranti</span>
+</div>
+<div class="cards" id="studentCards"></div>
+</div>
+<div class="card section">
+<div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+<h3>Average Score (BM/BI/MAT)</h3>
+<span class="tag">Snapshot</span>
+</div>
+<div class="grid-3">
+<div class="card"><h3>BM</h3><canvas id="radBM" class="rad"></canvas></div>
+<div class="card"><h3>BI</h3><canvas id="radBI" class="rad"></canvas></div>
+<div class="card"><h3>MAT</h3><canvas id="radMAT" class="rad"></canvas></div>
+</div>
+</div>
+</div>
+</section>
+
+</div><!-- /mainApp -->
+
+<footer class="small no-print" style="max-width:1200px;margin:20px auto 60px;padding:0 12px;color:var(--muted)">
+© <span id="yr"></span> SKCMgo — v4.2.0 (Jasper Elite Fusion) · CSV import · Cache tempatan · Graf & Zebra table · Login aktif.
+</footer>
+
+<script>
+/* ========= Storage & DB ========= */
+const SKEY='skcmgo_db_v420_fusion';
+let useLocal=true, idbDB=null, DB=[], Filt={tahun:'',kelas:''};
+
+function canUseLocalStorage(){ try{const t='__t__'; localStorage.setItem(t,t); localStorage.removeItem(t); return true;}catch(e){return false;} }
+async function openIdb(){ if(idbDB) return idbDB; return new Promise((res,rej)=>{ const r=indexedDB.open('skcmgo_store_v1',1); r.onupgradeneeded=e=>{const db=e.target.result; if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');}; r.onsuccess=e=>{idbDB=e.target.result;res(idbDB)}; r.onerror=rej; }); }
+async function idbSet(key,val){ const db=await openIdb(); return new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(val,key); tx.oncomplete=()=>res(true); tx.onerror=rej; }); }
+async function idbGet(key){ const db=await openIdb(); return new Promise((res,rej)=>{ const tx=db.transaction('kv','readonly'); const r=tx.objectStore('kv').get(key); r.onsuccess=()=>res(r.result); r.onerror=rej; }); }
+async function idbDel(key){ const db=await openIdb(); return new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').delete(key); tx.oncomplete=()=>res(true); tx.onerror=rej; }); }
+
+(async function initStore(){ useLocal=canUseLocalStorage(); if(!useLocal){ await openIdb(); } })();
+
+async function saveDB(){ try{ const payload=JSON.stringify(DB||[]); if(useLocal) localStorage.setItem(SKEY,payload); else await idbSet(SKEY,payload); }catch(e){} }
+async function restoreDB(){ try{ if(useLocal){ const raw=localStorage.getItem(SKEY); if(raw) DB=JSON.parse(raw); } else { const raw=await idbGet(SKEY); if(raw) DB=JSON.parse(raw); } }catch(e){ DB=[]; } }
+
+/* ========= Date/Time ========= */
+function updateDateTime(){ const now=new Date();
+const hari=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"][now.getDay()];
+const bulan=["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"][now.getMonth()];
+const pad=n=>String(n).padStart(2,'0');
+document.getElementById('dateTimeBox').textContent = `${hari}, ${pad(now.getDate())} ${bulan} ${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+}
+setInterval(updateDateTime,1000); updateDateTime(); document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* ========= CSV & Alias ========= */
+function parseCSV(txt){
+if(!txt) return {header:[],data:[]};
+txt=String(txt).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+const first=(txt.split('\n')[0]||'').trim();
+const cnt={comma:(first.match(/,/g)||[]).length, semi:(first.match(/;/g)||[]).length, tab:(first.match(/\t/g)||[]).length};
+let d=','; if(cnt.semi>cnt.comma&&cnt.semi>=cnt.tab) d=';'; else if(cnt.tab>cnt.comma&&cnt.tab>=cnt.semi) d='\t';
+const rows=[]; let cur='', row=[], q=false;
+for(let i=0;i<txt.length;i++){ const c=txt[i], n=txt[i+1];
+if(q){ if(c=='"'&&n=='"'){cur+='"'; i++;} else if(c=='"'){q=false;} else cur+=c; }
+else { if(c=='"'){q=true;} else if(c===d){ row.push(cur); cur=''; } else if(c=='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; } else cur+=c; }
+}
+if(cur.length||row.length){ row.push(cur); rows.push(row); }
+const clean = rows.filter(r=>r.some(x=>String(x).trim()!=='' )).map(r=>r.map(x=>String(x).trim()));
+if(!clean.length) return {header:[],data:[]};
+const header=clean[0]; const data=clean.slice(1).map(r=>Object.fromEntries(header.map((h,i)=>[h, r[i]??''])));
+return {header,data};
+}
+
+const ALIAS={
+NAMA:['NAMA','Nama','Nama Murid','nama'],
+KELAS:['KELAS','Kelas','class','Darjah'],
+TAHUN:['TAHUN','Tahun','Year'],
+JANTINA:['JANTINA','Jantina','Gender','L/P'],
+KEHADIR:['KEHADIR','% Kehadiran','Kehadiran_%','HADIR_%'],
+RMT:['RMT','Bantuan RMT'],
+BANTUAN:['BANTUAN','KWAMP','Biasiswa','Zakat','Bantuan'],
+BERUNIFORM:['BERUNIFORM','Badan Beruniform'],
+SUKAN:['SUKAN','Sukan'],
+KELAB:['KELAB','Kelab'],
+NO_KELUARGA:['NO_KELUARGA','No. Keluarga'],
+SSDM:['SSDM','Sahsiah','Rekod Sahsiah','SSSM'],
+BM:['BM','Bahasa Melayu','BM (%)'], BI:['BI','Bahasa Inggeris','BI (%)'], MAT:['MAT','Matematik','MAT (%)'], SAINS:['SAINS','Sains'],
+SUBJEK:['SUBJEK','Subject'], MARKAH:['MARKAH','Score','Markah'], GRED:['GRED','Grade'],
+ROLE:['ROLE','Peranan','Role'], NAMA_GURU:['NAMA_GURU','Nama Guru','Guru'],
+JAWATAN:['JAWATAN','Jawatan'], TELEFON:['TELEFON','Telefon'], EMEL:['EMEL','Email'],
+JAD_GURU:['JAD_GURU','Guru Jadual'], JAD_KELAS:['JAD_KELAS','Kelas Jadual'], JAD_MASA:['JAD_MASA','Masa Jadual','Masa'],
+JAD_SUBJEK:['JAD_SUBJEK','Subjek Jadual'], JAD_HARI:['JAD_HARI','Hari'],
+LOG_TARIKH:['LOG_TARIKH','Tarikh Aktiviti','Tarikh_Log'], LOG_PROGRAM:['LOG_PROGRAM','Nama Program','Program'],
+LOG_UNIT:['LOG_UNIT','Unit Terlibat','Unit'], LOG_STATUS:['LOG_STATUS','Status Program','Status'],
+HAD_TARIKH:['HAD_TARIKH','Tarikh Hadir','Tarikh','Date'], HAD_NAMA:['HAD_NAMA','Nama Hadir','Nama Guru'], HAD_STATUS:['HAD_STATUS','Status Hadir'],
+PBDS_TARIKH:['PBDS_TARIKH'], PBDS_STATUS:['PBDS_STATUS'], PBDS_SKOR:['PBDS_SKOR'], PBDS_LOKASI:['PBDS_LOKASI'], PBDS_CATATAN:['PBDS_CATATAN']
+};
+const mapKey=(()=>{ const m={}; Object.entries(ALIAS).forEach(([std,arr])=>{ arr.forEach(a=>m[a.toLowerCase()]=std); m[std.toLowerCase()]=std; }); return m; })();
+function canonKey(h){ if(!h) return null; const k=String(h||'').toLowerCase().trim(); return mapKey[k]||null; }
+function canonicalize(records){ return records.map(row=>{ const o={}; Object.keys(row).forEach(k=>{ const kk=canonKey(k); if(!kk) return; o[kk]=row[k]; }); return o; }); }
+
+/* ========= Utils ========= */
+function pct(v){ if(typeof v==='number') return v; const s=(v||'').toString().replace('%','').trim(); const n=parseFloat(s); return isNaN(n)?0:n; }
+function avg(a){ const n=a.map(x=>+x).filter(x=>!isNaN(x)); return n.length? n.reduce((p,c)=>p+c,0)/n.length:0; }
+function distinct(a){ return [...new Set(a.filter(Boolean))]; }
+function isStudent(r){ const role=(r.ROLE||r.JAWATAN||'').toString().toLowerCase(); if(/(guru|akp|staf|pekerja|kebersihan|pengawal|security|kerani|pentadbiran)/.test(role)) return false; if(/(murid|pelajar)/.test(role)) return true; return !!((r.NAMA||'')&&(r.KELAS||r.TAHUN||r.JANTINA)); }
+
+function fillTable(id, rows){ const tb=document.getElementById(id).querySelector('tbody'); tb.innerHTML=''; rows.forEach(r=>{ const tr=document.createElement('tr'); r.forEach(c=>{ const td=document.createElement('td'); td.textContent=(c==null?'':c); tr.appendChild(td); }); tb.appendChild(tr); }); }
+function exportTable(id){ const tbl=document.getElementById(id); if(!tbl) return; const rows=[...tbl.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>('"'+(td.textContent||'').replace(/"/g,'""')+'"')).join(',')); const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=id+'.csv'; a.click(); }
+function printDiv(divId,title='Cetak'){ const el=document.getElementById(divId); if(!el) return alert('Ralat: elemen tidak ditemui.'); const w=window.open('','_blank'); const css='*{box-sizing:border-box} body{font:14px/1.5 system-ui;margin:20px;color:#111} h3,h4{margin:0 0 8px} .kv td{border:1px solid #ccc;padding:6px 8px} table{width:100%;border-collapse:collapse;margin:8px 0} .tbl-frame{border:0}'; w.document.write(`<html><head><title>${title}</title><style>${css}</style></head><body><h3>${title}</h3>${el.innerHTML}</body></html>`); w.document.close(); w.print(); }
+
+/* ========= Simple charts ========= */
+function drawBar(canvasId, labels, values){
+const c=document.getElementById(canvasId); if(!c) return;
+requestAnimationFrame(()=>{ const ctx=c.getContext('2d'); const W=c.width=c.clientWidth||c.parentElement.clientWidth||320; const H=c.height=c.clientHeight||240; const cs=getComputedStyle(document.body);
+ctx.clearRect(0,0,W,H); ctx.fillStyle=cs.getPropertyValue('--card'); ctx.fillRect(0,0,W,H);
+const pad=28, n=values.length||1, gap=8, max=Math.max(10,...values), bw=(W-2*pad-(n-1)*gap)/n;
+ctx.strokeStyle=cs.getPropertyValue('--line'); ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+const col=cs.getPropertyValue('--accent')||'#6c7ff6'; ctx.fillStyle=col;
+values.forEach((v,i)=>{ const h=(H-2*pad)*(v/Math.max(max,1)); const x=pad+i*(bw+gap), y=H-pad-h; ctx.fillRect(x,y,bw,h); });
+ctx.fillStyle=cs.getPropertyValue('--muted'); ctx.font="11px system-ui"; labels.forEach((t,i)=>{ const x=pad+i*(bw+gap)+bw/2; ctx.textAlign="center"; ctx.fillText((t||'').toString().slice(0,9), x, H-8); });
+});
+}
+function drawLine(canvasId, labels, values){
+const c=document.getElementById(canvasId); if(!c) return;
+requestAnimationFrame(()=>{ const cs=getComputedStyle(document.body), ctx=c.getContext('2d'); const W=c.width=c.clientWidth||c.parentElement.clientWidth||320; const H=c.height=c.clientHeight||240; ctx.clearRect(0,0,W,H); ctx.fillStyle=cs.getPropertyValue('--card'); ctx.fillRect(0,0,W,H); const pad=30, n=values.length; const max=Math.max(10,...values); ctx.strokeStyle=cs.getPropertyValue('--line'); ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke(); const step=(W-2*pad)/Math.max(n-1,1); ctx.strokeStyle=cs.getPropertyValue('--accent')||'#6c7ff6'; ctx.lineWidth=2; ctx.beginPath(); values.forEach((v,i)=>{ const x=pad+i*step; const y=H-pad-(H-2*pad)*(v/Math.max(max,1)); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke(); ctx.fillStyle=cs.getPropertyValue('--muted'); ctx.font='11px system-ui'; labels.forEach((t,i)=>{ const x=pad+i*step; ctx.textAlign='center'; ctx.fillText((t||'').toString().slice(0,3), x, H-8); }); });
+}
+function drawRadial(canvasId, valuePct){
+const c=document.getElementById(canvasId); if(!c) return;
+requestAnimationFrame(()=>{ const cs=getComputedStyle(document.body), line=cs.getPropertyValue('--line'); const ctx=c.getContext('2d'); const W=c.width=c.clientWidth||120, H=c.height=c.clientHeight||120; ctx.clearRect(0,0,W,H);
+const cx=W/2, cy=H/2, r=Math.min(W,H)*0.42; ctx.lineWidth=14; ctx.strokeStyle=line; ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI); ctx.stroke();
+const v=Math.max(0,Math.min(100,+valuePct||0)); const hue=(v>=85)?130:(v>=70?210:20); ctx.strokeStyle=`hsl(${hue} 80% 55%)`; ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2 + (v/100)*2*Math.PI); ctx.stroke();
+});
+}
+
+/* ========= Login ========= */
+const SAMPLE_USERS=[{user:'admin',pass:'admin123',role:'ADMIN'},{user:'guru',pass:'guru123',role:'GURU'},{user:'staf',pass:'staf123',role:'STAF'},{user:'penjaga',pass:'penjaga123',role:'PENJAGA'}];
+let CURRENT_USER=null;
+function showLogin(show){ document.getElementById('loginScreen').style.display=show?'block':'none'; document.getElementById('mainApp').style.display=show?'none':'block'; }
+function updateHeaderForUser(){ const tag=document.getElementById('userTag'); const av=document.getElementById('userAv'); if(CURRENT_USER){ tag.innerHTML = `Akaun <b>${CURRENT_USER.role}</b>`; av.textContent=(CURRENT_USER.user||'--').slice(0,2).toUpperCase(); }else{ tag.textContent='Belum log masuk'; av.textContent='--'; } }
+
+document.getElementById('btnLogin').onclick=()=>{
+const u=document.getElementById('loginUser').value.trim(), p=document.getElementById('loginPass').value;
+const acc=SAMPLE_USERS.find(a=>a.user===u && a.pass===p);
+if(!acc){ const err=document.getElementById('loginError'); err.textContent='Nama pengguna atau kata laluan salah.'; err.style.display='block'; return; }
+CURRENT_USER={user:acc.user,role:acc.role}; try{ localStorage.setItem('skcmgo_user', JSON.stringify(CURRENT_USER)); }catch(e){}
+showLogin(false); updateHeaderForUser(); setTimeout(()=>renderAll(),120);
+};
+document.getElementById('btnLoginGuest').onclick=()=>{ CURRENT_USER={user:'guest',role:'GUEST'}; showLogin(false); updateHeaderForUser(); setTimeout(()=>renderAll(),120); };
+(function tryRestoreUser(){ try{ const raw=localStorage.getItem('skcmgo_user'); if(raw){ CURRENT_USER=JSON.parse(raw); showLogin(false); updateHeaderForUser(); } }catch(e){ showLogin(true); } })();
+
+/* ========= Filters ========= */
+function hydrateFilters(){
+const years=[...new Set(DB.map(x=>x.TAHUN).filter(Boolean))].sort();
+const kelas=[...new Set(DB.map(x=>x.KELAS).filter(Boolean))].sort();
+document.getElementById('tahunSel').innerHTML=`<option value="">— Semua Tahun —</option>` + years.map(y=>`<option>${y}</option>`).join('');
+document.getElementById('kelasSel').innerHTML=`<option value="">— Semua Kelas —</option>` + kelas.map(k=>`<option>${k}</option>`).join('');
+document.getElementById('tahunSel').onchange=document.getElementById('kelasSel').onchange=()=>{ Filt.tahun=document.getElementById('tahunSel').value; Filt.kelas=document.getElementById('kelasSel').value; renderAll(); };
+}
+function applyFilter(rows){ return rows.filter(r=>{ const th=(r.TAHUN||'').toString(); const kl=(r.KELAS||'').toString(); return (!Filt.tahun||th===Filt.tahun) && (!Filt.kelas||kl===Filt.kelas); }); }
+
+/* ========= Import wiring ========= */
+document.getElementById('fileInput').addEventListener('change', async e=>{
+const files=[...e.target.files||[]]; if(!files.length) return; let added=0;
+for(const f of files){ try{ const txt=await f.text(); const {data}=parseCSV(txt); const canon=canonicalize(data); DB=DB.concat(canon); added+=canon.length; }catch(err){ console.warn('fail import', f.name, err); } }
+await saveDB(); hydrateFilters(); renderAll(); e.target.value='';
+});
+document.getElementById('btnURL').onclick=async()=>{ const u=document.getElementById('urlInput').value.trim(); if(!u) return alert('Masukkan URL CSV dahulu.'); try{ const res=await fetch(u,{cache:'no-store'}); if(!res.ok) throw new Error('HTTP '+res.status); const txt=await res.text(); const {data}=parseCSV(txt); const canon=canonicalize(data); DB=DB.concat(canon); await saveDB(); hydrateFilters(); renderAll(); }catch(err){ alert('Gagal muat URL CSV. Guna Google Sheets (Publish to CSV) / GitHub raw.'); } };
+document.getElementById('btnSave').onclick=async()=>{ await saveDB(); alert('Cache disimpan.'); };
+document.getElementById('btnClear').onclick=async()=>{ if(!confirm('Buang semua data cache?')) return; if(useLocal) localStorage.removeItem(SKEY); else await idbDel(SKEY); DB=[]; hydrateFilters(); renderAll(); };
+
+/* ========= Tabs ========= */
+document.getElementById('tabs').addEventListener('click',(e)=>{ const b=e.target.closest('.tab-btn'); if(!b) return; document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); const name=b.dataset.tab; document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); const v=document.getElementById('view-'+name); if(v) v.classList.add('active'); });
+
+/* ========= Arkib calendar ========= */
+function renderArkibCalendar(){ const ySel=document.getElementById('arkibYear'), mSel=document.getElementById('arkibMonth'); const now=new Date(); const YY=now.getFullYear(); if(ySel && !ySel.options.length){ const years=[]; for(let y=YY-4;y<=YY+1;y++) years.push(y); ySel.innerHTML=years.map(y=>`<option ${y===YY?'selected':''}>${y}</option>`).join(''); } if(mSel && !mSel.options.length){ const months=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember']; mSel.innerHTML=months.map((m,i)=>`<option value="${i}" ${i===now.getMonth()?'selected':''}>${m}</option>`).join(''); } const go=()=> drawCalendar(parseInt(ySel.value,10), parseInt(mSel.value,10)); document.getElementById('arkibGo').onclick=go; go(); }
+function drawCalendar(Y,M){ const cal=document.getElementById('arkibCal'); if(!cal) return; cal.innerHTML=''; const daysHd=['Ah','Is','Se','Ra','Kh','Ju','Sa']; daysHd.forEach(h=>{ const d=document.createElement('div'); d.style.fontWeight='700'; d.style.textAlign='center'; d.textContent=h; cal.appendChild(d); }); const first=new Date(Y,M,1); const startDay=(first.getDay()+0)%7; const last=new Date(Y,M+1,0).getDate(); const hasMap=new Set(); DB.forEach(r=>{ const k=r.LOG_TARIKH||r.HAD_TARIKH; if(!k) return; const d=new Date(k); if(isNaN(+d)) return; if(d.getFullYear()===Y && d.getMonth()===M) hasMap.add(d.getDate()); }); for(let i=0;i<startDay;i++){ const e=document.createElement('div'); e.style.visibility='hidden'; cal.appendChild(e); } for(let day=1; day<=last; day++){ const e=document.createElement('div'); e.style.padding='8px'; e.style.border='1px solid var(--line)'; e.style.borderRadius='10px'; e.style.textAlign='center'; e.style.background='var(--card)'; if(hasMap.has(day)) e.style.outline='2px solid var(--accent)'; e.textContent=day; e.onclick=()=> renderArkibDay(Y,M,day); cal.appendChild(e); } renderArkibDay(Y,M,1); }
+function renderArkibDay(Y,M,D){ const tb=document.querySelector('#arkibDayTbl tbody'); if(!tb) return; tb.innerHTML=''; const rows=[]; DB.forEach(r=>{ const add=(dt,txt,unit)=>{ rows.push([dt,txt,unit]); }; if(r.LOG_TARIKH){ const d=new Date(r.LOG_TARIKH); if(!isNaN(+d)&&d.getFullYear()===Y&&d.getMonth()===M&&d.getDate()===D){ add(r.LOG_TARIKH, r.LOG_PROGRAM||'-', r.LOG_UNIT||'-'); } } if(r.HAD_TARIKH){ const d2=new Date(r.HAD_TARIKH); if(!isNaN(+d2)&&d2.getFullYear()===Y&&d2.getMonth()===M&&d2.getDate()===D){ add(r.HAD_TARIKH, (r.HAD_NAMA?'Kehadiran: '+r.HAD_NAMA: 'Kehadiran'), (r.HAD_STATUS||'-')); } } }); if(!rows.length){ rows.push([`${Y}-${String(M+1).padStart(2,'0')}-${String(D).padStart(2,'0')}`,'— Tiada rekod —','—']); } rows.forEach(r=>{ const tr=document.createElement('tr'); r.forEach(c=>{ const td=document.createElement('td'); td.textContent=c; tr.appendChild(td); }); tb.appendChild(tr); }); }
+
+/* ========= Renderers ========= */
+const MONTHS=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogs','Sep','Okt','Nov','Dis'];
+
+function meanScore(row){ const ks=['BM','BI','MAT','SAINS']; const vals=ks.map(k=> (row[k]!=null && String(row[k]).trim()!=='') ? +row[k] : null).filter(v=>typeof v==='number'&&!isNaN(v)); if(!vals.length) return null; return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length); }
+
+function renderDash(){
+const rows=applyFilter(DB).filter(isStudent);
+const sex=x=>(x||'').toString().toUpperCase().trim();
+const L=rows.filter(r=>sex(r.JANTINA)==='L').length;
+const P=rows.filter(r=>sex(r.JANTINA)==='P').length;
+const had=avg(rows.map(r=>pct(r.KEHADIR)));
+document.getElementById('kpiTotal').textContent=rows.length;
+document.getElementById('kpiL').textContent=L;
+document.getElementById('kpiP').textContent=P;
+document.getElementById('kpiHadir').textContent=(had||0).toFixed(0)+'%';
+
+// Ringkasan kelas
+const grp={}; rows.forEach(r=>{ const k=r.KELAS||'-'; (grp[k]=grp[k]||[]).push(r); });
+const list=Object.entries(grp).map(([k,a])=>{ const l=a.filter(r=>sex(r.JANTINA)==='L').length, p=a.filter(r=>sex(r.JANTINA)==='P').length; const gk=(function(){ const c={}; a.map(r=>r.GURU_KELAS||'').filter(Boolean).forEach(x=>c[x]=(c[x]||0)+1); return Object.entries(c).sort((x,y)=>y[1]-x[1])[0]?.[0]||'-'; })(); return {kelas:k,L:l,P:p,J:l+p,GK:gk}; }).filter(r=>r.kelas && r.kelas!=='-').sort((a,b)=>a.kelas.localeCompare(b.kelas));
+fillTable('tblKelas', list.map((r,i)=>[i+1,r.kelas,r.L,r.P,r.J,r.GK]));
+
+// Donut SVG (kelas)
+(function renderDonutAndBars(){
+const svg=document.getElementById('kelasDonut'); const cx=60, cy=60, r=42, circ=2*Math.PI*r;
+svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#eef1ff" stroke-width="18"></circle>`;
+const counts=list.map(x=>x.J); const labels=list.map(x=>x.kelas);
+const cols=["#7c8bff","#b589ff","#9dd6f9","#7bdcb5","#ffd166","#fb7185","#60a5fa","#34d399","#f59e0b","#a78bfa"];
+const sum=counts.reduce((a,b)=>a+b,0)||1; let offset=0; counts.forEach((v,i)=>{ const len=circ*(v/sum); const path=document.createElementNS("http://www.w3.org/2000/svg","circle");
+path.setAttribute("cx",cx); path.setAttribute("cy",cy); path.setAttribute("r",r); path.setAttribute("fill","none");
+path.setAttribute("stroke", cols[i%cols.length]); path.setAttribute("stroke-width","18");
+path.setAttribute("stroke-dasharray", `${len} ${circ-len}`); path.setAttribute("stroke-dashoffset", -offset); svg.append(path); offset+=len; });
+let maxIdx=0; counts.forEach((v,i)=>{ if(v>counts[maxIdx]) maxIdx=i; });
+const pctTop = Math.round(100*counts[maxIdx]/(sum||1));
+const t1=document.createElementNS("http://www.w3.org/2000/svg","text"); t1.setAttribute("x",cx); t1.setAttribute("y",cy-2); t1.setAttribute("text-anchor","middle"); t1.setAttribute("style","font-size:18px;font-weight:700"); t1.textContent=pctTop+'%';
+const t2=document.createElementNS("http://www.w3.org/2000/svg","text"); t2.setAttribute("x",cx); t2.setAttribute("y",cy+14); t2.setAttribute("text-anchor","middle"); t2.setAttribute("class","small"); t2.textContent=labels[maxIdx]||'-';
+svg.append(t1,t2);
+
+// Bars
+const wrap=document.getElementById('kelasBars'); wrap.innerHTML='';
+const max=Math.max(...counts,10);
+labels.forEach((g,i)=>{
+const row=document.createElement('div'); row.className='bar-row';
+const left=document.createElement('div'); left.innerHTML=`<span class="small">${g}</span>`;
+const bar=document.createElement('div'); bar.className='bar';
+const pct=(counts[i]/max)*100; const fill=document.createElement('span'); fill.style.width=pct+'%'; fill.style.background=cols[i%cols.length];
+bar.appendChild(fill);
+const val=document.createElement('div'); val.className='mono small'; val.style.textAlign='right'; val.textContent=counts[i];
+row.append(left,bar,val); wrap.append(row);
+});
+})();
+
+// Graf bulanan (kehadiran / aktiviti)
+const hadRows=DB.filter(r=>r.HAD_TARIKH && isStudent(r));
+const byMonthHad=new Array(12).fill(0), byCountHad=new Array(12).fill(0);
+hadRows.forEach(r=>{ const d=new Date(r.HAD_TARIKH); if(isNaN(+d)) return; const m=d.getMonth(); const v=pct(r.KEHADIR); if(v){ byMonthHad[m]+=v; byCountHad[m]++; } });
+const avgMonth=byMonthHad.map((s,i)=> byCountHad[i]? Math.round(s/byCountHad[i]) : 0);
+drawLine('hadirBulananChart', MONTHS, avgMonth);
+
+const logRows=DB.filter(r=>r.LOG_TARIKH);
+const acts=new Array(12).fill(0);
+logRows.forEach(r=>{ const d=new Date(r.LOG_TARIKH); if(!isNaN(+d)) acts[d.getMonth()]++; });
+drawBar('aktivitiBulananChart', MONTHS, acts);
+
+// Highlights — guna People cards
+const bestMarks=(function(){ let best=null,bv=-1; rows.forEach(r=>{ const v=meanScore(r); if(v!=null && v>bv){ bv=v; best=r; } }); return best?{row:best,val:bv}:null; })();
+const bestAtt=(function(){ let best=null,bv=-1; rows.forEach(r=>{ const v=pct(r.KEHADIR); if(v!=null && v>bv){ bv=v; best=r; } }); return best?{row:best,val:bv}:null; })();
+const POS=/(cemerlang|terpuji|baik|pujian|amalan|mithali|contoh)/i;
+function overallScore(r){ const m=meanScore(r); if(m==null) return null; let bonus=0; if(POS.test((r.SSDM||''))) bonus+=5; ['BERUNIFORM','SUKAN','KELAB'].forEach(k=>{ if((r[k]||'').toString().trim()) bonus+=2; }); return Math.max(0,Math.min(100,m+bonus)); }
+let bestOverall=null, bo=-1; rows.forEach(r=>{ const v=overallScore(r); if(v!=null && v>bo){ bo=v; bestOverall=r; } });
+const cont=document.getElementById('bestCards'); cont.innerHTML='';
+function personHTML(cls, ini, bold, sub){ const wrap=document.createElement('div'); wrap.className='person'; const av=document.createElement('div'); av.className='avatar '+cls; av.textContent=ini; const box=document.createElement('div'); const b=document.createElement('b'); b.textContent=bold; const sm=document.createElement('small'); sm.textContent=sub; box.append(b,document.createElement('br'),sm); wrap.append(av,box); return wrap; }
+if(bestOverall){ const nm=(bestOverall.NAMA||'-'), inis=(nm.split(' ').map(w=>w[0]).join('').slice(0,2)||'OV'); cont.append(personHTML('av-c', inis, (overallScore(bestOverall)||0)+'%', `${nm} · ${bestOverall.KELAS||'-'}`)); }
+if(bestMarks){ const nm=(bestMarks.row.NAMA||'-'), inis=(nm.split(' ').map(w=>w[0]).join('').slice(0,2)||'MK'); cont.append(personHTML('av-b', inis, (bestMarks.val||0)+'%', `${nm} · ${bestMarks.row.KELAS||'-'} · Best in Marks`)); }
+if(bestAtt){ const nm=(bestAtt.row.NAMA||'-'), inis=(nm.split(' ').map(w=>w[0]).join('').slice(0,2)||'AT'); cont.append(personHTML('av-a', inis, (Math.round(bestAtt.val)||0)+'%', `${nm} · ${bestAtt.row.KELAS||'-'} · Best in Attendance`)); }
+}
+
+function renderAdmin(){
+const rows=DB;
+const staf=rows.filter(r=> ((r.ROLE||'')+' '+(r.JAWATAN||'')+(r.NAMA_GURU||'')).toLowerCase().includes('guru'));
+fillTable('tblStaf', staf.map(r=>[r.NAMA||r.NAMA_GURU||'-', r.JAWATAN||'-', r.OPSYEN||r.SUBJEK_STAF||'-', r.TELEFON||'-', r.EMEL||'-']));
+const hadir=rows.filter(r=> r.HAD_TARIKH||r.HAD_NAMA||r.HAD_STATUS);
+fillTable('tblHadirGuru', hadir.map(r=>[ r.HAD_TARIKH||'-', r.HAD_NAMA||'-', r.HAD_STATUS||'-', ((r.HAD_MASA_MULA||'')+' - '+(r.HAD_MASA_TAMAT||''))||'-', r.HAD_CATATAN||'-' ]));
+const jad=rows.filter(r=> r.JAD_GURU||r.JAD_KELAS||r.JAD_MASA||r.JAD_SUBJEK||r.JAD_HARI );
+let view=[...jad];
+const apply=()=>{ const g=(document.getElementById('jadCariGuru').value||'').toLowerCase();
+const k=(document.getElementById('jadCariKelas').value||'').toLowerCase();
+const m=(document.getElementById('jadCariMasa').value||'').toLowerCase();
+const s=(document.getElementById('jadCariSubjek').value||'').toLowerCase();
+const h=(document.getElementById('jadCariHari').value||'').toLowerCase();
+const day=(document.getElementById('jadHari').value||'').toLowerCase();
+view=jad.filter(r=>{ if(day && ((r.JAD_HARI||'').toLowerCase()!==day)) return false;
+const a=(r.JAD_GURU||'').toLowerCase().includes(g);
+const b=(r.JAD_KELAS||'').toLowerCase().includes(k);
+const c=(r.JAD_MASA||'').toLowerCase().includes(m);
+const d=(r.JAD_SUBJEK||'').toLowerCase().includes(s);
+const e=(r.JAD_HARI||'').toLowerCase().includes(h);
+return a&&b&&c&&d&&e; });
+fillTable('tblJadual', view.map(r=>[r.JAD_GURU||'-', r.JAD_KELAS||'-', r.JAD_MASA||'-', r.JAD_SUBJEK||'-', r.JAD_HARI||'-']));
+};
+['jadCariGuru','jadCariKelas','jadCariMasa','jadCariSubjek','jadCariHari'].forEach(id=>{ const el=document.getElementById(id); if(el) el.oninput=apply; });
+const elDay=document.getElementById('jadHari'); if(elDay) elDay.onchange=apply;
+const elReset=document.getElementById('jadClear'); if(elReset) elReset.onclick=()=>{ ['jadCariGuru','jadCariKelas','jadCariMasa','jadCariSubjek','jadCariHari'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; }); if(elDay) elDay.value=''; apply(); };
+apply();
+
+const logs=rows.filter(r=>r.LOG_TARIKH||r.LOG_PROGRAM||r.LOG_UNIT||r.LOG_STATUS);
+fillTable('tblLog', logs.map(r=>[r.LOG_TARIKH||'-', r.LOG_PROGRAM||'-', r.LOG_UNIT||'-', r.LOG_STATUS||'-']));
+const pekerja=rows.filter(r=> (r.ROLE||'').toLowerCase().includes('kebersihan') || (r.ROLE||'').toLowerCase().includes('pengawal') || r.PERANAN );
+fillTable('tblPekerja', pekerja.map(r=>[r.NAMA||'-', r.ROLE||r.PERANAN||'-', r.SYIF||'-', r.CATATAN||'-']));
+const hub=rows.filter(r=> (r.AGENSI||'').length || (r.PENGHUBUNG||'').length );
+fillTable('tblHubung', hub.map(r=>[r.AGENSI||'-', r.PENGHUBUNG||r.NAMA||'-', r.TELEFON||'-', r.CATATAN||'-']));
+}
+
+function renderAkad(){
+const rows=applyFilter(DB).filter(isStudent);
+const SUBJECT_KEYS=['BM','BI','MAT','SAINS'];
+const availSubs=distinct(rows.flatMap(r=> SUBJECT_KEYS.filter(k => r[k] != null && String(r[k]).trim() !== '')));
+const subEl=document.getElementById('subSel'); if(subEl) subEl.innerHTML = `<option value="">— Semua Subjek —</option>` + availSubs.map(s=>`<option>${s}</option>`).join('');
+const akad=[];
+rows.forEach(r=>{ const found=SUBJECT_KEYS.filter(k => r[k] != null && String(r[k]).trim()!==''); if(found.length) found.forEach(k=> akad.push({nama:r.NAMA||'-', kelas:r.KELAS||'-', subjek:k, markah:r[k], gred:(function g(m){const n=parseFloat(m); if(isNaN(n)) return ''; if(n>=85) return 'A'; if(n>=70) return 'B'; if(n>=55) return 'C'; if(n>=40) return 'D'; return 'E';})(r[k]) })); if(r.SUBJEK || r.MARKAH) akad.push({nama:r.NAMA||'-', kelas:r.KELAS||'-', subjek:r.SUBJEK||'-', markah:r.MARKAH||'', gred:r.GRED||''}); });
+function applyAkad(){ const s=(document.getElementById('subSel')?document.getElementById('subSel').value:''); const q=(document.getElementById('akdCari')?document.getElementById('akdCari').value.toLowerCase():''); let view=[...akad]; if(s) view=view.filter(x=>x.subjek===s); if(q) view=view.filter(x=>x.nama.toLowerCase().includes(q)); fillTable('tblAkad', view.map(r=>[r.nama,r.kelas,r.subjek,r.markah,r.gred])); const bySub=(function(){ const g={}; view.forEach(x=>{ const k=x.subjek||'-'; (g[k]=g[k]||[]).push(x); }); return g; })(); const subs=Object.keys(bySub); const passPct=subs.map(k=>{ const a=bySub[k]; const pass=a.filter(x=>(+x.markah)>=40).length; return Math.round((pass/(a.length||1))*100); }); drawBar('akadChart', subs, passPct); }
+['subSel','akdCari'].forEach(id=>{ const e=document.getElementById(id); if(e) e.oninput=applyAkad; });
+const btnCari=document.getElementById('akdBtnCari'); if(btnCari) btnCari.onclick=applyAkad;
+const btnTop=document.getElementById('akdBtnTop'); if(btnTop) btnTop.onclick=()=>{ const s=(document.getElementById('subSel')?document.getElementById('subSel').value:''); let view=[...akad]; if(s) view=view.filter(x=>x.subjek===s); view.sort((a,b)=>(+b.markah||0)-(+a.markah||0)); fillTable('tblAkad', view.slice(0,10).map(r=>[r.nama,r.kelas,r.subjek,r.markah,r.gred])); };
+const btnCetak=document.getElementById('akdCetak'); if(btnCetak) btnCetak.onclick=()=>{ const name=(document.getElementById('akdCari')?document.getElementById('akdCari').value.trim():''); if(!name){ alert('Taip nama murid dahulu, kemudian tekan Cetak.'); return; } const recs=akad.filter(r=> r.nama.toLowerCase().includes(name.toLowerCase())); if(!recs.length){ alert('Nama tidak ditemui.'); return; } const byN=(function(){ const g={}; recs.forEach(a=>{ const k=a.nama+'||'+a.kelas; (g[k]=g[k]||[]).push(a); }); return g; })(); const blocks=Object.entries(byN).map(([key,a])=>{ const [n,k]=key.split('||'); const rows=distinct(a.map(x=>x.subjek)).map(s=>{ const r=a.find(x=>x.subjek===s)||{}; return `<tr><td>${s}</td><td>${r.markah??'-'}</td><td>${r.gred??''}</td></tr>`; }).join(''); return `<div class="card"><b>${n}</b> — ${k}<div class="tbl-frame"><table><thead><tr><th>Subjek</th><th>Markah</th><th>Gred</th></tr></thead><tbody>${rows}</tbody></table></div></div>`; }).join(''); document.getElementById('akdSlip').innerHTML=blocks||'<div class="small">Tiada rekod.</div>'; window.print(); };
+applyAkad();
+}
+
+function renderHEM(){
+const rowsStu=applyFilter(DB).filter(isStudent);
+const low=v=>(v||'').toString().toLowerCase().trim();
+const has=v=>(v||'').toString().trim()!=='';
+const yes=v=>/(ya|y|true|1|layak|penerima|aktif|active|eligible)/.test(low(v));
+const no =v=>/(tidak\s*layak|tidak|tak|no|false|0|tiada|none|-)/.test(low(v));
+const rmt=rowsStu.filter(r => yes(r.RMT) || /(^|\b)rmt(\b|:)/.test(low(r.BANTUAN||'')));
+const bantuan=rowsStu.filter(r => { const b=low(r.BANTUAN||''); return /(kwamp|biasiswa|zakat|bkpu|bap|bantuan)/.test(b) || (has(b) && !no(b)); });
+const POS=/(cemerlang|terpuji|baik|sederhana|pujian|amalan|sahsiah|mithali|contoh)/i;
+const ssdmList=rowsStu.filter(r => { const s=(r.SSDM||'').toString().trim(); if(!s || /^(0|tiada|-)\s*$/i.test(s)) return false; return POS.test(s); });
+const keluarga=[...new Set(rowsStu.map(r=>r.NO_KELUARGA).filter(Boolean))].length;
+document.getElementById('kpiRMT').textContent=rmt.length;
+document.getElementById('kpiBantuan').textContent=bantuan.length;
+document.getElementById('kpiKeluarga').textContent=keluarga||0;
+document.getElementById('kpiSSDM').textContent=ssdmList.length;
+fillTable('tblRMT', rmt.map(r=>[ r.NAMA||'-', r.KELAS||'-', r.RMT ? 'RMT' : (r.BANTUAN||'-'), 'Aktif' ]));
+const hadirRows=[...rowsStu].map(r=>[r.NAMA||'-', r.KELAS||'-', (pct(r.KEHADIR)||0)]).sort((a,b)=>b[2]-a[2]);
+fillTable('tblHadir', hadirRows.map(r=>[r[0], r[1], r[2]+'%']));
+fillTable('tblSSDM', ssdmList.map(r=>[ r.NAMA||'-', r.KELAS||'-', r.SSDM||'—', r.CATATAN||'-' ]));
+}
+
+function renderKoko(){
+const q=(document.getElementById('kokoSearch')?document.getElementById('kokoSearch').value.toLowerCase():'');
+const rows=applyFilter(DB).filter(isStudent).filter(r=>{ if(!q) return true; const hay=[r.NAMA||'', r.KELAS||'', r.BERUNIFORM||'', r.SUKAN||'', r.KELAB||''].join(' ').toLowerCase(); return hay.includes(q); });
+const cnt={}; rows.forEach(r=>['BERUNIFORM','SUKAN','KELAB'].forEach(k=>{ const v=r[k]; if(v){ cnt[v]=(cnt[v]||0)+1; }}));
+const labels=Object.keys(cnt), vals=labels.map(k=>cnt[k]); drawBar('kokoChart', labels, vals);
+fillTable('tblKoko', rows.map(r=>[ r.NAMA||'-', r.KELAS||'-', r.BERUNIFORM||'-', r.SUKAN||'-', r.KELAB||'-' ]));
+}
+
+function renderArkib(){
+const rows=applyFilter(DB).filter(isStudent);
+const byYr=(function(){ const g={}; rows.forEach(r=>{ const y=r.TAHUN||'-'; (g[y]=g[y]||[]).push(r); }); return g; })();
+fillTable('tblArkibMurid', Object.entries(byYr).map(([y,a])=>[y,a.length,'—']));
+fillTable('tblArkibAkt', []); fillTable('tblArkibBantuan', []);
+renderArkibCalendar();
+}
+
+function renderPenjaga(){
+const q=(document.getElementById('penjagaCari')?document.getElementById('penjagaCari').value.toLowerCase():'');
+const rows=applyFilter(DB).filter(isStudent).filter(r=>(r.NAMA||'').toLowerCase().includes(q));
+const r=rows[0]||{};
+function fillKV(id, rows){ const tb=document.getElementById(id); if(!tb) return; tb.innerHTML=''; rows.forEach(rd=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${rd[0]}</td><td>${rd[1]}</td>`; tb.appendChild(tr); }); }
+fillKV('penjaga-basic', [['Nama',r.NAMA||'-'],['Kelas',r.KELAS||'-'],['Tahun',r.TAHUN||'-'],['% Kehadiran',(pct(r.KEHADIR)||0)+'%'],['Bantuan',r.RMT?'RMT':(r.BANTUAN||'-')]]);
+const foundSubs=['BM','BI','MAT','SAINS'].filter(k => r[k] != null && String(r[k]).trim() !== '');
+let rowsAkad=[]; if(foundSubs.length) rowsAkad=foundSubs.map(k=>[k, r[k]||'-', (function g(m){const n=parseFloat(m); if(isNaN(n)) return ''; if(n>=85) return 'A'; if(n>=70) return 'B'; if(n>=55) return 'C'; if(n>=40) return 'D'; return 'E';})(r[k]) ]); else if(r.SUBJEK || r.MARKAH) rowsAkad=[[r.SUBJEK||'-', r.MARKAH||'-', '']];
+fillKV('penjaga-akad', rowsAkad.map(x=>[''+x[0], (x[1]??'-')+' ('+(x[2]??'')+')']));
+fillKV('penjaga-koko', [['Beruniform',r.BERUNIFORM||'-'],['Sukan',r.SUKAN||'-'],['Kelab',r.KELAB||'-']]);
+fillKV('penjaga-ssdm', [['Klasifikasi', r.SSDM||'—'],['Catatan',r.CATATAN||'-']]);
+fillKV('penjaga-yuran', [['Yuran PIBG', r.YURAN_PIBG||'-'],['Status PIBG', r.STATUS_PIBG||'-'],['Yuran Buku', r.YURAN_BUKU||'-'],['Status Buku', r.STATUS_BUKU||'-']]);
+}
+document.getElementById('penjagaCetak').onclick=()=> printDiv('penjagaPrint','Ringkasan Murid');
+
+/* ========= Murid (Student Details) ========= */
+function renderMurid(){
+const box=document.getElementById('studentCards'); if(!box) return; box.innerHTML='';
+const rows=applyFilter(DB).filter(isStudent).slice(0,30); // had sederhana
+rows.forEach(r=>{
+const nm=(r.NAMA||'-'); const ini=(nm.split(' ').map(w=>w[0]).join('').slice(0,2)||'ST');
+const tone=['#ffe3e3','#e3fff3','#e3f2ff'][Math.floor(Math.random()*3)];
+const c=document.createElement('div'); c.className='student';
+const av=document.createElement('div'); av.className='avatar'; av.style.background=tone; av.textContent=ini;
+const meta=document.createElement('div'); meta.className='meta';
+const b=document.createElement('b'); b.textContent=nm;
+const row1=document.createElement('div'); row1.className='row'; row1.textContent=`${r.JANTINA||'-'} · ${r.KELAS||'-'}`;
+const m=meanScore(r); const att=pct(r.KEHADIR);
+const row2=document.createElement('div'); row2.className='row mono'; row2.textContent=`${m!=null?m.toFixed(0):'-'}% Marks · ${att?att.toFixed(1):'0.0'}% Attend`;
+meta.append(b,row1,row2); c.append(av,meta); box.append(c);
+});
+
+// Radials
+const rowsStu=applyFilter(DB).filter(isStudent);
+const avgBM=Math.round(avg(rowsStu.map(r=>+r.BM||NaN))||0);
+const avgBI=Math.round(avg(rowsStu.map(r=>+r.BI||NaN))||0);
+const avgMAT=Math.round(avg(rowsStu.map(r=>+r.MAT||NaN))||0);
+drawRadial('radBM', avgBM); drawRadial('radBI', avgBI); drawRadial('radMAT', avgMAT);
+}
+
+/* ========= Boot ========= */
+(async function boot(){ try{ await restoreDB(); }catch(e){ DB=[]; } hydrateFilters(); renderAll(); })();
+
+function renderAll(){ try{
+renderDash(); renderAdmin(); renderAkad(); renderHEM(); renderKoko(); renderArkib(); renderPenjaga(); renderMurid();
+}catch(e){ console.error('renderAll error', e); } }
+</script>
+</body>
+</html>
